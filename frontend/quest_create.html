@@ -1,0 +1,212 @@
+﻿<!-- frontend/quest_create.html -->
+{% extends "base.html" %}
+
+{% block title %}
+    {% if edit_mode %}Редактирование чекпоинтов{% else %}Создание квеста{% endif %} - РайON
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="text-center mb-8 fade-in-up">
+        <h1 class="text-4xl font-game bg-gradient-to-r from-neon-purple to-neon-pink bg-clip-text text-transparent">
+            {% if edit_mode %}✏️ Редактирование чекпоинтов{% else %}✨ Создание квеста{% endif %}
+        </h1>
+        <p class="text-gray-400 mt-2">
+            {% if edit_mode %}
+                Добавь чекпоинты для квеста "{{ quest.title }}"
+            {% else %}
+                Придумай увлекательное приключение для своего района
+            {% endif %}
+        </p>
+    </div>
+
+    {% if not edit_mode %}
+    <div id="step-basic" class="neon-card p-6 fade-in-up">
+        <h2 class="text-xl font-semibold mb-6">📋 Основная информация</h2>
+        <form method="POST" action="/quests/create" enctype="multipart/form-data" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="form-label">Название квеста *</label>
+                    <input type="text" name="title" required class="form-input" placeholder="Например: Тайны старого парка">
+                </div>
+                <div>
+                    <label class="form-label">Район *</label>
+                    <select name="district" required class="form-input select-input">
+                        <option value="">Выбери район</option>
+                        <option value="ЦАО">🏛️ ЦАО</option>
+                        <option value="САО">🌳 САО</option>
+                        <option value="СВАО">🏗️ СВАО</option>
+                        <option value="ВАО">🏭 ВАО</option>
+                        <option value="ЮВАО">🏘️ ЮВАО</option>
+                        <option value="ЮАО">🏢 ЮАО</option>
+                        <option value="ЮЗАО">🌲 ЮЗАО</option>
+                        <option value="ЗАО">🏠 ЗАО</option>
+                        <option value="СЗАО">🌿 СЗАО</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Сложность * (1-5)</label>
+                    <div class="flex gap-2 items-center">
+                        <input type="range" name="difficulty" min="1" max="5" value="3" class="flex-1" oninput="document.getElementById('diff-value').textContent = this.value">
+                        <span id="diff-value" class="text-neon-purple font-bold text-xl">3</span><span>/ 5</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label">Примерное время (минут) *</label>
+                    <input type="number" name="duration_min" required class="form-input" min="10" max="300" value="60">
+                </div>
+            </div>
+            <div>
+                <label class="form-label">Описание квеста *</label>
+                <textarea name="description" required class="form-input" rows="4" placeholder="Опиши сюжет квеста..."></textarea>
+            </div>
+            <div>
+                <label class="form-label">Правила (необязательно)</label>
+                <textarea name="rules" class="form-input" rows="3" placeholder="Особые правила прохождения..."></textarea>
+            </div>
+            <div>
+                <label class="form-label">Обложка квеста</label>
+                <input type="file" name="cover_image" accept="image/*" class="form-input">
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="neon-button flex-1 text-lg">➡️ Далее: Добавить чекпоинты</button>
+                <a href="/" class="px-6 py-3 border border-gray-600 rounded-lg hover:bg-gray-800 transition-all">Отмена</a>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    {% if edit_mode %}
+    <div id="step-checkpoints" class="fade-in-up">
+        <div class="neon-card p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-semibold">📍 Чекпоинты</h2>
+                <span class="text-sm" id="checkpoint-count">
+                    <span class="text-gray-400">0</span>
+                    <span class="text-red-400 text-xs ml-1">(минимум 3)</span>
+                </span>
+            </div>
+            <form method="POST" action="/quests/{{ quest.id }}/checkpoints/add" id="checkpoints-form">
+                <div id="checkpoints-container" class="space-y-4"></div>
+                <div class="mt-6 space-y-4">
+                    <button type="button" id="add-checkpoint-btn" class="w-full py-4 border-2 border-dashed border-neon-purple/50 rounded-lg text-neon-purple hover:bg-neon-purple/10 transition-all text-lg">
+                        ➕ Добавить чекпоинт
+                    </button>
+                    <div class="flex gap-3">
+                        <button type="submit" name="submit" value="1" class="neon-button flex-1 text-lg">📤 Отправить на модерацию</button>
+                        <button type="submit" class="px-6 py-3 border border-gray-600 rounded-lg hover:bg-gray-800 transition-all">💾 Сохранить черновик</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let checkpointCounter = 0;
+
+function addCheckpoint(name, address) {
+    name = name || '';
+    address = address || '';
+    const container = document.getElementById('checkpoints-container');
+    if (!container) return;
+    const index = checkpointCounter++;
+    const hasAddress = address.trim() !== '';
+    const pointNumber = index + 1;
+
+    const html = '<div class="checkpoint-block neon-card p-4 slide-in" id="checkpoint-' + index + '" data-index="' + index + '" style="border: 1px solid ' + (hasAddress ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.4)') + ';">' +
+        '<div class="flex justify-between items-center mb-3">' +
+            '<h3 class="text-lg font-semibold"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full ' + (hasAddress ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400') + ' text-sm mr-2">' + pointNumber + '</span>Точка ' + pointNumber + '</h3>' +
+            '<button type="button" onclick="removeCheckpoint(' + index + ')" class="text-red-400 hover:text-red-300 px-2 py-1 rounded-lg hover:bg-red-500/10 text-sm">✕</button>' +
+        '</div>' +
+        '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">' +
+            '<div><label class="form-label text-xs">Название точки *</label><input type="text" name="cp_name_' + index + '" required class="form-input text-sm" placeholder="Например: Старый дуб" value="' + name.replace(/"/g, '&quot;') + '"></div>' +
+            '<div><label class="form-label text-xs">Тип задания *</label><select name="cp_type_' + index + '" required class="form-input text-sm select-input" onchange="toggleTaskType(' + index + ',this.value)"><option value="code_word">Кодовое слово</option><option value="quiz">Викторина</option><option value="photo">Фото</option></select></div>' +
+            '<div class="md:col-span-2"><label class="form-label text-xs">Задание *</label><textarea name="cp_task_' + index + '" required class="form-input text-sm" rows="2" placeholder="Опиши, что нужно сделать..."></textarea></div>' +
+            '<div class="md:col-span-2"><label class="form-label text-xs">Адрес места *</label><input type="text" name="cp_address_' + index + '" class="form-input text-sm" placeholder="Москва, Тверская улица, 7" value="' + address.replace(/"/g, '&quot;') + '"></div>' +
+            '<div class="answer-field-code_word" id="answer-code-' + index + '"><label class="form-label text-xs">Правильный ответ *</label><input type="text" name="cp_answer_' + index + '" class="form-input text-sm" placeholder="Секретное слово"></div>' +
+            '<div class="md:col-span-2 answer-field-quiz hidden" id="quiz-' + index + '"><label class="form-label text-xs">Варианты ответа (отметь правильный)</label><div class="space-y-1 mt-1">' +
+                [0,1,2,3].map(function(i){ return '<div class="flex items-center space-x-2"><input type="radio" name="quiz_correct_' + index + '" value="' + i + '" ' + (i===0?'checked':'') + ' class="w-3 h-3"><input type="text" name="quiz_option_' + index + '_' + i + '" class="form-input text-sm flex-1" placeholder="Вариант ' + (i+1) + '"></div>'; }).join('') +
+            '</div></div>' +
+            '<div><label class="form-label text-xs">Подсказка</label><input type="text" name="cp_hint_' + index + '" class="form-input text-sm" placeholder="Необязательно"></div>' +
+            '<div><label class="form-label text-xs">Безопасность</label><input type="text" name="cp_safety_' + index + '" class="form-input text-sm" placeholder="Осторожно, ступеньки!"></div>' +
+        '</div></div>';
+
+    container.insertAdjacentHTML('beforeend', html);
+    updateCheckpointCount();
+    setTimeout(function(){ var b = document.getElementById('checkpoint-' + index); if(b) b.scrollIntoView({behavior:'smooth',block:'center'}); }, 100);
+    return index;
+}
+
+function removeCheckpoint(index) {
+    var b = document.getElementById('checkpoint-' + index);
+    if(b){ b.style.opacity='0'; b.style.transform='translateX(100px)'; b.style.transition='all 0.3s ease'; setTimeout(function(){ b.remove(); renumberCheckpoints(); updateCheckpointCount(); }, 300); }
+}
+
+function renumberCheckpoints() {
+    var blocks = document.querySelectorAll('.checkpoint-block');
+    blocks.forEach(function(block, i){
+        block.dataset.index = i;
+        block.id = 'checkpoint-' + i;
+        block.querySelector('h3').innerHTML = '<span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-sm mr-2">' + (i+1) + '</span>Точка ' + (i+1);
+        block.querySelectorAll('[onclick*="removeCheckpoint"]').forEach(function(b){ b.setAttribute('onclick', 'removeCheckpoint(' + i + ')'); });
+        block.querySelectorAll('[name]').forEach(function(el){ var n = el.getAttribute('name'); if(n) el.setAttribute('name', n.replace(/_\d+$/, '_' + i)); });
+        ['answer-code','quiz'].forEach(function(p){ var el = block.querySelector('[id^="' + p + '-"]'); if(el) el.id = p + '-' + i; });
+    });
+    checkpointCounter = blocks.length;
+}
+
+function updateCheckpointCount() {
+    var count = document.querySelectorAll('.checkpoint-block').length;
+    var el = document.getElementById('checkpoint-count');
+    if(el) el.innerHTML = count < 3 ? '<span class="text-gray-400">' + count + '</span> <span class="text-red-400 text-xs">(нужно минимум 3)</span>' : '<span class="text-green-400">' + count + '</span> <span class="text-gray-400 text-xs">(отлично!)</span>';
+}
+
+function toggleTaskType(index, type) {
+    var code = document.getElementById('answer-code-' + index);
+    var quiz = document.getElementById('quiz-' + index);
+    if(code) code.classList.toggle('hidden', type !== 'code_word');
+    if(quiz) quiz.classList.toggle('hidden', type !== 'quiz');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    {% if edit_mode and quest and quest.checkpoints %}
+        {% for cp in quest.checkpoints %}
+        addCheckpoint("{{ cp.name|e }}", "{{ cp.address or ''|e }}");
+        {% endfor %}
+        setTimeout(function(){
+            var blocks = document.querySelectorAll('.checkpoint-block');
+            {% for cp in quest.checkpoints %}
+            if(blocks[{{ loop.index0 }}]){
+                var b = blocks[{{ loop.index0 }}];
+                b.querySelector('[name^="cp_task_"]').value = "{{ cp.task|e }}";
+                b.querySelector('[name^="cp_type_"]').value = "{{ cp.task_type }}";
+                b.querySelector('[name^="cp_hint_"]').value = "{{ cp.hint or ''|e }}";
+                b.querySelector('[name^="cp_safety_"]').value = "{{ cp.safety_note or ''|e }}";
+                {% if cp.answer %}b.querySelector('[name^="cp_answer_"]').value = "{{ cp.answer|e }}";{% endif %}
+                toggleTaskType({{ loop.index0 }}, "{{ cp.task_type }}");
+            }
+            {% endfor %}
+        }, 100);
+    {% elif edit_mode %}
+        for(var i = 0; i < 3; i++) addCheckpoint();
+    {% endif %}
+
+    document.getElementById('add-checkpoint-btn').addEventListener('click', function(){ addCheckpoint(); });
+
+    document.getElementById('checkpoints-form').addEventListener('submit', function(e){
+        var checkpoints = document.querySelectorAll('.checkpoint-block');
+        if(checkpoints.length < 3){ e.preventDefault(); alert('Нужно минимум 3 чекпоинта!'); return false; }
+        var all = true;
+        checkpoints.forEach(function(b){
+            var addr = b.querySelector('[name^="cp_address_"]');
+            if(!addr || !addr.value.trim()){ all = false; b.style.borderColor = '#EF4444'; setTimeout(function(){ b.style.borderColor = ''; }, 2500); }
+        });
+        if(!all){ e.preventDefault(); alert('Укажи адрес для каждой точки!'); }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+Windows PowerShell
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Install the latest PowerShell for new features and improvements! https://aka.ms/PSWindows
+
+PS C:\Users\miraveta> cd C:\Users\miraveta\Pictures\YarTurizm
+PS C:\Users\miraveta\Pictures\YarTurizm> set PORT=5000
+PS C:\Users\miraveta\Pictures\YarTurizm> set BASE_PATH=/
+PS C:\Users\miraveta\Pictures\YarTurizm> pnpm --filter @workspace/morizo run dev
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +631
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 631, reused 631, downloaded 0, added 631, done
+[WARN] Failed to create bin at C:\Users\miraveta\Pictures\YarTurizm\node_modules\.pnpm\browserslist@4.28.1\node_modules\browserslist\node_modules\.bin\update-browserslist-db. ENOENT: no such file or directory, chmod 'C:\Users\miraveta\Pictures\YarTurizm\node_modules\.pnpm\browserslist@4.28.1\node_modules\browserslist\node_modules\.bin\update-browserslist-db'
+[WARN] Failed to create bin at C:\Users\miraveta\Pictures\YarTurizm\node_modules\.pnpm\@types+babel__core@7.20.5\node_modules\@types\babel__core\node_modules\.bin\parser. ENOENT: no such file or directory, chmod 'C:\Users\miraveta\Pictures\YarTurizm\node_modules\.pnpm\@types+babel__core@7.20.5\node_modules\@types\babel__core\node_modules\.bin\parser'
+[WARN] Failed to create bin at C:\Users\miraveta\Pictures\YarTurizm\node_modules\.pnpm\browserslist@4.28.1\node_modules\browserslist\node_modules\.bin\baseline-browser-mapping. ENOENT: no such file or directory, chmod 'C:\Users\miraveta\Pictures\YarTurizm\node_modules\.pnpm\browserslist@4.28.1\node_modules\browserslist\node_modules\.bin\baseline-browser-mapping.CMD'
+[WARN] Failed to create bin at C:\Users\miraveta\Pictures\YarTurizm\node_modules\.pnpm\update-browserslist-db@1.2.3_browserslist@4.28.1\node_modules\update-browserslist-db\node_modules\.bin\browserslist. ENOENT: no such file or directory, chmod 'C:\Users\miraveta\Pictures\YarTurizm\node_modules\.pnpm\update-browserslist-db@1.2.3_browserslist@4.28.1\node_modules\update-browserslist-db\node_modules\.bin\browserslist.CMD'
+[WARN] Failed to create bin at C:\Users\miraveta\Pictures\YarTurizm\node_modules\.pnpm\orval@8.5.3_prettier@3.8.1_typescript@5.9.3\node_modules\orval\node_modules\.bin\jiti. ENOENT: no such file or directory, chmod 'C:\Users\miraveta\Pictures\YarTurizm\node_modules\.pnpm\orval@8.5.3_prettier@3.8.1_typescript@5.9.3\node_modules\orval\node_modules\.bin\jiti.CMD'
+[WARN] 10 other warnings
+
+devDependencies:
++ prettier 3.8.1
++ typescript 5.9.3
+
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_user_agent" in pnpm/*) ;; *) echo "Use pnpm…
+│ 'sh' is not recognized as an internal or external command,
+│ operable program or batch file.
+└─ Failed in 2.4s at C:\Users\miraveta\Pictures\YarTurizm
+[ELIFECYCLE] Command failed with exit code 1.
+[ERROR] Command failed with exit code 1: "C:\Program Files\nodejs\node.exe" "C:\Users\miraveta\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.mjs" install
+
+pnpm: Command failed with exit code 1: "C:\Program Files\nodejs\node.exe" "C:\Users\miraveta\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.mjs" install
+    at getFinalError (file:///C:/Users/miraveta/AppData/Roaming/npm/node_modules/pnpm/dist/pnpm.mjs:28547:14)
+    at makeError (file:///C:/Users/miraveta/AppData/Roaming/npm/node_modules/pnpm/dist/pnpm.mjs:30854:21)
+    at getSyncResult (file:///C:/Users/miraveta/AppData/Roaming/npm/node_modules/pnpm/dist/pnpm.mjs:32698:10)
+    at spawnSubprocessSync (file:///C:/Users/miraveta/AppData/Roaming/npm/node_modules/pnpm/dist/pnpm.mjs:32658:14)
+    at execaCoreSync (file:///C:/Users/miraveta/AppData/Roaming/npm/node_modules/pnpm/dist/pnpm.mjs:32588:23)
+    at callBoundExeca (file:///C:/Users/miraveta/AppData/Roaming/npm/node_modules/pnpm/dist/pnpm.mjs:35116:23)
+    at boundExeca (file:///C:/Users/miraveta/AppData/Roaming/npm/node_modules/pnpm/dist/pnpm.mjs:35093:49)
+    at sync (file:///C:/Users/miraveta/AppData/Roaming/npm/node_modules/pnpm/dist/pnpm.mjs:35252:10)
+    at runPnpmCli (file:///C:/Users/miraveta/AppData/Roaming/npm/node_modules/pnpm/dist/pnpm.mjs:210243:5)
+    at runDepsStatusCheck (file:///C:/Users/miraveta/AppData/Roaming/npm/node_modules/pnpm/dist/pnpm.mjs:211947:7)
+PS C:\Users\miraveta\Pictures\YarTurizm>

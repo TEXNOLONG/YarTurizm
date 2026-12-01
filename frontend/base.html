@@ -1,0 +1,178 @@
+<!-- frontend/base.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}РайON - Городская RPG{% endblock %}</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            purple: '#8B5CF6',
+                            pink: '#EC4899',
+                            cyan: '#06B6D4',
+                            green: '#10B981',
+                            yellow: '#F59E0B',
+                        },
+                        dark: {
+                            900: '#0F0F23',
+                            800: '#1A1A2E',
+                            700: '#16213E',
+                            600: '#0F3460',
+                        }
+                    },
+                    fontFamily: {
+                        'game': ['"Press Start 2P"', 'cursive'],
+                        'body': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-neon': 'pulseNeon 2s infinite',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { textShadow: '0 0 10px #8B5CF6, 0 0 20px #8B5CF6' },
+                            '100%': { textShadow: '0 0 20px #EC4899, 0 0 40px #EC4899' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        pulseNeon: {
+                            '0%, 100%': { boxShadow: '0 0 5px #8B5CF6' },
+                            '50%': { boxShadow: '0 0 20px #EC4899, 0 0 40px #8B5CF6' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Yandex Maps API -->
+    <script src="https://api-maps.yandex.ru/2.1/?apikey={{ yandex_api_key }}&lang=ru_RU" type="text/javascript"></script>
+</head>
+<body class="bg-dark-900 text-white font-body min-h-screen">
+
+    <!-- ШАПКА -->
+    <header class="bg-dark-800/90 backdrop-blur-sm border-b border-neon-purple/30 sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <!-- Логотип -->
+                <a href="/" class="flex items-center space-x-2 group">
+                    <span class="text-3xl animate-float">🏙️</span>
+                    <span class="font-game text-2xl bg-gradient-to-r from-neon-purple to-neon-pink bg-clip-text text-transparent animate-glow">
+                        РайON
+                    </span>
+                </a>
+
+                <!-- Навигация -->
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="/quests" class="text-gray-300 hover:text-neon-purple transition-colors duration-200">
+                        🗺️ Квесты
+                    </a>
+                    <a href="/rating" class="text-gray-300 hover:text-neon-purple transition-colors duration-200">
+                        🏆 Рейтинг
+                    </a>
+                    <a href="/achievements" class="text-gray-300 hover:text-neon-purple transition-colors duration-200">
+                        🎯 Достижения
+                    </a>
+
+                    {% if user %}
+                        <a href="/quests/create" class="text-gray-300 hover:text-neon-pink transition-colors duration-200">
+                            ✨ Создать
+                        </a>
+                        {% if user.role == 'moderator' %}
+                            <a href="/moderation" class="text-neon-yellow hover:text-neon-yellow/80 transition-colors duration-200">
+                                ⚡ Модерация
+                            </a>
+                        {% endif %}
+
+                        <div class="relative group">
+                            <button class="flex items-center space-x-2 text-gray-300 hover:text-neon-cyan transition-colors">
+                                <span>{{ user.nickname }}</span>
+                                <span class="text-xs px-2 py-1 bg-neon-purple/20 rounded-full border border-neon-purple/50">
+                                    LVL {{ user.level }}
+                                </span>
+                            </button>
+
+                            <!-- Выпадающее меню -->
+                            <div class="absolute right-0 top-full mt-2 w-48 bg-dark-800 border border-neon-purple/30 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                                <a href="/profile" class="block px-4 py-2 text-sm text-gray-300 hover:bg-neon-purple/20 rounded-t-lg">
+                                    👤 Профиль
+                                </a>
+                                <a href="/teams/create" class="block px-4 py-2 text-sm text-gray-300 hover:bg-neon-purple/20">
+                                    👥 Создать команду
+                                </a>
+                                <a href="/logout" class="block px-4 py-2 text-sm text-red-400 hover:bg-red-500/20 rounded-b-lg">
+                                    🚪 Выйти
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="/login" class="px-4 py-2 bg-neon-purple/20 border border-neon-purple rounded-lg hover:bg-neon-purple/30 transition-all">
+                            Войти
+                        </a>
+                        <a href="/register" class="px-4 py-2 bg-gradient-to-r from-neon-purple to-neon-pink rounded-lg hover:shadow-lg hover:shadow-neon-purple/25 transition-all">
+                            Регистрация
+                        </a>
+                    {% endif %}
+                </nav>
+
+                <!-- Мобильное меню -->
+                <button id="mobile-menu-btn" class="md:hidden text-2xl">
+                    ☰
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Мобильная навигация -->
+    <div id="mobile-menu" class="md:hidden hidden bg-dark-800 border-b border-neon-purple/30">
+        <div class="container mx-auto px-4 py-3 space-y-2">
+            <a href="/quests" class="block py-2 text-gray-300">🗺️ Квесты</a>
+            <a href="/rating" class="block py-2 text-gray-300">🏆 Рейтинг</a>
+            <a href="/achievements" class="block py-2 text-gray-300">🎯 Достижения</a>
+            {% if user %}
+                <a href="/quests/create" class="block py-2 text-gray-300">✨ Создать</a>
+                <a href="/profile" class="block py-2 text-gray-300">👤 Профиль</a>
+                <a href="/logout" class="block py-2 text-red-400">🚪 Выйти</a>
+            {% else %}
+                <a href="/login" class="block py-2 text-neon-purple">Войти</a>
+                <a href="/register" class="block py-2 text-neon-pink">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main class="container mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ФУТЕР -->
+    <footer class="bg-dark-800/50 border-t border-neon-purple/20 mt-auto">
+        <div class="container mx-auto px-4 py-6 text-center">
+            <p class="text-gray-500 text-sm">
+                🏙️ РайON — Исследуй свой город по-новому |
+                <span class="text-neon-purple">Создано с любовью к приключениям</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="/static/script.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

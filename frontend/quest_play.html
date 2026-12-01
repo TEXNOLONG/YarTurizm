@@ -1,0 +1,228 @@
+<!-- frontend/quest_play.html -->
+{% extends "base.html" %}
+
+{% block title %}Прохождение - {{ quest.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Информация о квесте -->
+    <div class="flex items-center justify-between mb-6 fade-in-up">
+        <div>
+            <h1 class="text-2xl font-bold">{{ quest.title }}</h1>
+            <p class="text-gray-400">📍 {{ quest.district }}</p>
+        </div>
+        <div class="text-right">
+            <div class="text-sm text-gray-400">Прогресс</div>
+            <div class="text-2xl font-bold text-neon-purple" id="checkpoint-counter">
+                0 / {{ checkpoints|length }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Прогресс-бар -->
+    <div class="progress-bar mb-8 fade-in-up">
+        <div class="progress-fill" id="quest-progress" style="width: 0%"></div>
+    </div>
+
+    <!-- Основной контейнер -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Левая колонка: Карта -->
+        <div class="neon-card p-4 h-96 lg:h-[600px] fade-in-up">
+            <div id="play-map"
+                 data-checkpoints='{{ checkpoints_json|tojson|safe }}'
+                 data-session-id="{{ session.id }}"
+                 class="w-full h-full rounded-lg">
+            </div>
+        </div>
+
+        <!-- Правая колонка: Задание -->
+        <div class="space-y-4">
+            <!-- Экран до старта -->
+            <div id="pre-game-screen" class="neon-card p-8 text-center fade-in-up">
+                <div class="text-6xl mb-6">🚀</div>
+                <h2 class="text-2xl font-bold mb-4">Готов к приключению?</h2>
+
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-neon-purple">{{ checkpoints|length }}</div>
+                        <div class="text-sm text-gray-400">Точек</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-neon-cyan">{{ quest.duration_min }} мин</div>
+                        <div class="text-sm text-gray-400">Время</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="difficulty-stars justify-center">
+                            {% for i in range(5) %}
+                                <div class="difficulty-star {% if i < quest.difficulty %}active{% else %}inactive{% endif %}"></div>
+                            {% endfor %}
+                        </div>
+                        <div class="text-sm text-gray-400">Сложность</div>
+                    </div>
+                </div>
+
+                <button id="start-quest-btn" onclick="startQuest()" class="neon-button text-xl px-12 py-4">
+                    🎯 Начать квест
+                </button>
+
+                <input type="hidden" id="session-id" value="{{ session.id }}">
+            </div>
+
+            <!-- Экран прохождения -->
+            <div id="game-screen" class="hidden space-y-4 fade-in-up">
+                <!-- Текущее задание -->
+                <div class="neon-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold" id="current-point-name">Загрузка...</h3>
+                        <span class="text-sm text-neon-purple" id="point-type"></span>
+                    </div>
+
+                    <p class="text-gray-300 mb-6" id="current-task"></p>
+
+                    <!-- Поле для кодового слова -->
+                    <form id="answer-form" class="space-y-4">
+                        <div id="code-input-group">
+                            <label class="form-label">Твой ответ</label>
+                            <input type="text" id="answer-input" class="form-input text-lg"
+                                   placeholder="Введи кодовое слово..." required>
+                        </div>
+
+                        <div id="quiz-input-group" class="hidden">
+                            <label class="form-label">Выбери правильный ответ</label>
+                            <div id="quiz-options" class="space-y-2"></div>
+                        </div>
+
+                        <div id="photo-input-group" class="hidden">
+                            <label class="form-label">Сделай фото</label>
+                            <input type="file" accept="image/*" capture="environment"
+                                   class="form-input">
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button type="submit" id="submit-answer-btn"
+                                    class="neon-button flex-1">
+                                📝 Ответить
+                            </button>
+                            <button type="button" id="hint-btn"
+                                    onclick="requestHint()"
+                                    class="px-6 py-3 bg-yellow-500/20 border border-yellow-500 rounded-lg hover:bg-yellow-500/30 transition-all">
+                                💡 Подсказка
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Контейнер для подсказки -->
+                    <div id="hint-container" class="hidden mt-4"></div>
+                </div>
+
+                <!-- Информация о безопасности -->
+                <div id="safety-note" class="hidden neon-card p-4 bg-yellow-500/10 border-yellow-500/30">
+                    <span class="text-yellow-400">⚠️</span>
+                    <span id="safety-text" class="text-yellow-300 ml-2"></span>
+                </div>
+
+                <!-- Кнопка "Сдаться" -->
+                <button onclick="abandonQuest()"
+                        class="w-full py-3 border border-red-500/50 text-red-400 rounded-lg hover:bg-red-500/10 transition-all">
+                    🏳️ Прервать квест
+                </button>
+            </div>
+
+            <!-- Экран завершения -->
+            <div id="complete-screen" class="hidden neon-card p-8 text-center fade-in-up">
+                <div class="text-6xl mb-6">🎉</div>
+                <h2 class="text-3xl font-game text-neon-purple mb-4">Квест пройден!</h2>
+
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="neon-card p-4">
+                        <div class="text-sm text-gray-400">Очки</div>
+                        <div class="text-3xl font-bold text-neon-purple" id="final-score">0</div>
+                    </div>
+                    <div class="neon-card p-4">
+                        <div class="text-sm text-gray-400">Время</div>
+                        <div class="text-3xl font-bold text-neon-cyan" id="final-time">--:--</div>
+                    </div>
+                </div>
+
+                <!-- Новые достижения -->
+                <div id="new-achievements" class="mb-6"></div>
+
+                <div class="flex gap-3 justify-center">
+                    <a href="/quests/{{ quest.id }}" class="neon-button">
+                        📋 К описанию квеста
+                    </a>
+                    <a href="/" class="px-6 py-3 border border-neon-purple rounded-lg hover:bg-neon-purple/20 transition-all">
+                        🗺️ К другим квестам
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Глобальные переменные для прохождения
+    window.QUEST_ID = {{ quest.id }};
+    window.SESSION_ID = {{ session.id }};
+
+    async function abandonQuest() {
+        if (!confirm('Точно хочешь прервать квест? Прогресс не сохранится.')) return;
+
+        try {
+            await fetch(`/api/sessions/${SESSION_ID}/abandon`, { method: 'POST' });
+            window.location.href = `/quests/${QUEST_ID}`;
+        } catch (error) {
+            showNotification('Ошибка', 'error');
+        }
+    }
+
+    // Таймер прохождения
+    let startTime = new Date();
+    let timerInterval;
+
+    function startTimer() {
+        timerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+        const elapsed = Math.floor((new Date() - startTime) / 1000);
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+
+        const timerEl = document.getElementById('quest-timer');
+        if (timerEl) {
+            timerEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+        }
+    }
+
+    // Переопределяем startQuest с таймером
+    const originalStartQuest = startQuest;
+    startQuest = async function() {
+        await originalStartQuest();
+        startTimer();
+    };
+
+    // Переопределяем showQuestComplete с таймером
+    const originalShowQuestComplete = showQuestComplete;
+    showQuestComplete = function(result) {
+        stopTimer();
+
+        const elapsed = Math.floor((new Date() - startTime) / 1000);
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+
+        document.getElementById('final-time').textContent =
+            `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+        originalShowQuestComplete(result);
+    };
+</script>
+{% endblock %}

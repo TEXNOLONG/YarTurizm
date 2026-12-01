@@ -1,0 +1,179 @@
+<!-- frontend/index.html -->
+{% extends "base.html" %}
+
+{% block title %}РайON - Исследуй свой город{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="text-center mb-12 fade-in-up">
+    <h1 class="text-5xl md:text-6xl font-game mb-4">
+        <span class="bg-gradient-to-r from-neon-purple via-neon-pink to-neon-cyan bg-clip-text text-transparent">
+            РайON
+        </span>
+    </h1>
+    <p class="text-xl text-gray-400 mb-8">
+        Исследуй свой район • Проходи квесты • Создавай приключения
+    </p>
+
+    {% if not user %}
+    <div class="flex gap-4 justify-center">
+        <a href="/register" class="neon-button text-lg px-8 py-3">
+            🚀 Начать приключение
+        </a>
+        <a href="/login" class="px-8 py-3 border border-neon-purple rounded-lg hover:bg-neon-purple/20 transition-all text-lg">
+            Уже есть аккаунт
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Статистика (опционально) -->
+{% if user %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="neon-card p-4 text-center">
+        <div class="text-2xl mb-2">⭐</div>
+        <div class="text-2xl font-bold text-neon-purple">{{ user.xp }}</div>
+        <div class="text-sm text-gray-400">Опыт</div>
+    </div>
+    <div class="neon-card p-4 text-center">
+        <div class="text-2xl mb-2">📊</div>
+        <div class="text-2xl font-bold text-neon-pink">{{ user.level }}</div>
+        <div class="text-sm text-gray-400">Уровень</div>
+    </div>
+    <div class="neon-card p-4 text-center">
+        <div class="text-2xl mb-2">🗺️</div>
+        <div class="text-2xl font-bold text-neon-cyan">{{ quests|length }}</div>
+        <div class="text-sm text-gray-400">Квестов доступно</div>
+    </div>
+    <div class="neon-card p-4 text-center">
+        <div class="text-2xl mb-2">🏙️</div>
+        <div class="text-2xl font-bold text-neon-green">{{ user.faction or 'Не выбрано' }}</div>
+        <div class="text-sm text-gray-400">Район</div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Фильтры -->
+<div class="mb-8 neon-card p-4">
+    <form id="filters-form" class="flex flex-wrap gap-4 items-end">
+        <div>
+            <label class="form-label">Сложность</label>
+            <select name="difficulty" class="form-input select-input" style="width: 150px;">
+                <option value="">Все</option>
+                <option value="1" {% if difficulty == 1 %}selected{% endif %}>⭐ (Лёгкий)</option>
+                <option value="2" {% if difficulty == 2 %}selected{% endif %}>⭐⭐</option>
+                <option value="3" {% if difficulty == 3 %}selected{% endif %}>⭐⭐⭐ (Средний)</option>
+                <option value="4" {% if difficulty == 4 %}selected{% endif %}>⭐⭐⭐⭐</option>
+                <option value="5" {% if difficulty == 5 %}selected{% endif %}>⭐⭐⭐⭐⭐ (Сложный)</option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label">Район</label>
+            <input type="text" name="district" placeholder="Например: САО"
+                   value="{{ district or '' }}" class="form-input" style="width: 200px;">
+        </div>
+        <button type="submit" class="neon-button">
+            🔍 Найти
+        </button>
+        <button type="button" onclick="resetFilters()" class="px-4 py-2 border border-gray-600 rounded-lg hover:bg-gray-800 transition-all">
+            Сбросить
+        </button>
+    </form>
+</div>
+
+<!-- Сетка квестов -->
+{% if quests %}
+<div class="quest-grid">
+    {% for quest in quests %}
+    <a href="/quests/{{ quest.id }}" class="quest-card block">
+        <!-- Обложка -->
+        <div class="relative">
+            {% if quest.cover_image %}
+            <img src="{{ quest.cover_image }}" alt="{{ quest.title }}" class="quest-card-image">
+            {% else %}
+            <div class="quest-card-image bg-gradient-to-br from-neon-purple/30 to-neon-pink/30 flex items-center justify-center">
+                <span class="text-6xl">🗺️</span>
+            </div>
+            {% endif %}
+
+            <!-- Сложность -->
+            <div class="absolute top-2 right-2 difficulty-stars">
+                {% for i in range(5) %}
+                    <div class="difficulty-star {% if i < quest.difficulty %}active{% else %}inactive{% endif %}"></div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Информация -->
+        <div class="p-4">
+            <h3 class="text-lg font-semibold mb-2">{{ quest.title }}</h3>
+            <p class="text-gray-400 text-sm mb-3 line-clamp-2">{{ quest.description }}</p>
+
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-neon-cyan">📍 {{ quest.district }}</span>
+                <span class="text-gray-500">⏱️ {{ quest.duration_min }} мин</span>
+            </div>
+
+            <!-- Автор -->
+            <div class="mt-3 pt-3 border-t border-gray-700 flex items-center justify-between">
+                <span class="text-xs text-gray-500">
+                    👤 {{ quest.author.nickname }}
+                </span>
+                <span class="text-xs text-neon-purple">
+                    {{ quest.checkpoints|length }} точек
+                </span>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+<!-- Пагинация -->
+{% if total_pages > 1 %}
+<div class="flex justify-center mt-8 space-x-2">
+    {% if page > 1 %}
+    <a href="?page={{ page - 1 }}{% if difficulty %}&difficulty={{ difficulty }}{% endif %}{% if district %}&district={{ district }}{% endif %}"
+       class="neon-card px-4 py-2 hover:bg-neon-purple/20 transition-all">
+        ← Назад
+    </a>
+    {% endif %}
+
+    <span class="neon-card px-4 py-2">
+        {{ page }} / {{ total_pages }}
+    </span>
+
+    {% if page < total_pages %}
+    <a href="?page={{ page + 1 }}{% if difficulty %}&difficulty={{ difficulty }}{% endif %}{% if district %}&district={{ district }}{% endif %}"
+       class="neon-card px-4 py-2 hover:bg-neon-purple/20 transition-all">
+        Вперёд →
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="text-center py-16">
+    <div class="text-6xl mb-4">🔍</div>
+    <h2 class="text-2xl font-game text-gray-400 mb-4">Квесты не найдены</h2>
+    <p class="text-gray-500 mb-8">Попробуйте изменить фильтры или создайте свой первый квест!</p>
+    {% if user %}
+    <a href="/quests/create" class="neon-button">✨ Создать квест</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function resetFilters() {
+        window.location.href = '/';
+    }
+
+    document.getElementById('filters-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const params = new URLSearchParams(formData);
+        window.location.href = '/?' + params.toString();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,116 @@
+<!-- frontend/team_detail.html -->
+{% extends "base.html" %}
+
+{% block title %}{{ team.name }} - РайON{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Шапка команды -->
+    <div class="neon-card p-8 mb-8 fade-in-up">
+        <div class="flex flex-col md:flex-row items-center gap-6">
+            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center text-4xl">
+                {{ team.name[0]|upper }}
+            </div>
+
+            <div class="flex-1 text-center md:text-left">
+                <h1 class="text-3xl font-bold">{{ team.name }}</h1>
+                {% if team.description %}
+                <p class="text-gray-400 mt-2">{{ team.description }}</p>
+                {% endif %}
+
+                <div class="flex flex-wrap gap-3 justify-center md:justify-start mt-3">
+                    <span class="px-3 py-1 bg-neon-purple/20 border border-neon-purple/50 rounded-full text-sm">
+                        🏙️ {{ team.faction }}
+                    </span>
+                    <span class="px-3 py-1 bg-neon-cyan/20 border border-neon-cyan/50 rounded-full text-sm">
+                        👥 {{ members|length }} участников
+                    </span>
+                    <span class="px-3 py-1 bg-neon-yellow/20 border border-neon-yellow/50 rounded-full text-sm">
+                        ⭐ {{ team.total_points }} очков
+                    </span>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <div class="text-sm text-gray-400 mb-2">Код приглашения</div>
+                <div class="text-3xl font-game text-neon-purple tracking-wider" id="join-code">
+                    {{ team.join_code }}
+                </div>
+                <button onclick="copyJoinCode()" class="text-xs text-neon-cyan hover:text-neon-purple transition-colors mt-1">
+                    📋 Копировать
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Участники -->
+    <div class="fade-in-up">
+        <h2 class="text-xl font-semibold mb-4">👥 Участники команды</h2>
+
+        <div class="space-y-3">
+            {% for member in members %}
+            <div class="neon-card p-4 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-neon-purple/30 to-neon-pink/30 flex items-center justify-center">
+                        {{ member.nickname[0]|upper }}
+                    </div>
+                    <div>
+                        <div class="font-semibold">
+                            {{ member.nickname }}
+                            {% if member.id == team.captain_id %}
+                            <span class="text-neon-yellow">👑</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-xs text-gray-400">
+                            LVL {{ member.level }} • {{ member.faction }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-right">
+                    <div class="text-neon-purple font-bold">{{ member.xp }} XP</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пригласить ещё -->
+        {% if user and user.id == team.captain_id %}
+        <div class="neon-card p-6 mt-6 text-center">
+            <h3 class="text-lg font-semibold mb-2">Пригласить участников</h3>
+            <p class="text-gray-400 mb-4">Поделись кодом приглашения с друзьями:</p>
+            <div class="text-4xl font-game text-neon-purple tracking-widest mb-4">
+                {{ team.join_code }}
+            </div>
+            <button onclick="copyJoinCode()" class="neon-button">
+                📋 Скопировать код
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- История квестов команды -->
+    <div class="mt-8 fade-in-up">
+        <h2 class="text-xl font-semibold mb-4">🎮 Квесты команды</h2>
+
+        <!-- Здесь можно добавить историю прохождений -->
+        <div class="text-center py-8 text-gray-400">
+            <p>Команда пока не проходила квесты</p>
+            <a href="/" class="neon-button inline-block mt-4">🔍 Найти квесты</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function copyJoinCode() {
+        const code = document.getElementById('join-code').textContent.trim();
+        navigator.clipboard.writeText(code).then(() => {
+            showNotification('Код скопирован!', 'success');
+        }).catch(() => {
+            showNotification('Не удалось скопировать', 'error');
+        });
+    }
+</script>
+{% endblock %}

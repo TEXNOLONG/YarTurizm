@@ -1,0 +1,24 @@
+<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="180" height="180" rx="36" fill="#0a0a0c"/>
+
+  <!-- Pin shape: round top + teardrop tail -->
+  <path d="
+    M90 18
+    C62 18 40 40 40 68
+    C40 96 90 162 90 162
+    C90 162 140 96 140 68
+    C140 40 118 18 90 18 Z
+  " fill="#d2ff00"/>
+
+  <!-- Letter Я cut out (black = background color) -->
+  <text
+    x="91"
+    y="82"
+    dominant-baseline="central"
+    text-anchor="middle"
+    font-family="'Arial Black', 'Impact', 'Helvetica Neue', sans-serif"
+    font-weight="900"
+    font-size="66"
+    fill="#0a0a0c"
+  >Я</text>
+</svg>

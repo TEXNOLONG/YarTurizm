@@ -1,0 +1,63 @@
+<!-- frontend/achievements.html -->
+{% extends "base.html" %}
+
+{% block title %}Достижения - РайON{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="text-center mb-8 fade-in-up">
+        <h1 class="text-4xl font-game bg-gradient-to-r from-neon-purple via-neon-pink to-neon-cyan bg-clip-text text-transparent">
+            🎯 Достижения
+        </h1>
+        <p class="text-gray-400 mt-2">
+            Разблокировано: {{ unlocked|length }} из {{ achievements|length }}
+        </p>
+    </div>
+
+    <!-- Категории -->
+    {% set categories = {
+        'exploration': {'name': '🗺️ Исследование', 'color': 'neon-purple'},
+        'speed': {'name': '⚡ Скорость', 'color': 'neon-yellow'},
+        'social': {'name': '🤝 Социальные', 'color': 'neon-cyan'}
+    } %}
+
+    {% for cat_key, cat_data in categories.items() %}
+    <div class="mb-8 fade-in-up">
+        <h2 class="text-xl font-semibold mb-4" style="color: var(--{{ cat_data.color }})">
+            {{ cat_data.name }}
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for ach in achievements %}
+                {% if ach.category == cat_key %}
+                <div class="neon-card p-4 flex items-center gap-4
+                    {% if ach.id in unlocked %}border-neon-purple{% else %}opacity-50{% endif %}">
+
+                    <div class="achievement-badge {% if ach.id in unlocked %}unlocked{% else %}locked{% endif %}">
+                        {{ ach.icon }}
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold
+                            {% if ach.id in unlocked %}text-neon-purple{% else %}text-gray-500{% endif %}">
+                            {{ ach.name }}
+                            {% if ach.id in unlocked %}
+                            <span class="text-green-400 text-sm">✅</span>
+                            {% endif %}
+                        </h3>
+                        <p class="text-sm text-gray-400">{{ ach.description }}</p>
+
+                        {% if ach.id in unlocked %}
+                        <p class="text-xs text-green-400 mt-1">Получено!</p>
+                        {% else %}
+                        <p class="text-xs text-gray-600 mt-1">🔒 Заблокировано</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

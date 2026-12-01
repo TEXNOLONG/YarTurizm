@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.vite/
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Database
+morizo.db
+morizo.db-shm
+morizo.db-wal
+*.db-shm
+*.db-wal
+
+# Uploads (local dev only)
+artifacts/api-server/uploads/
+
+# Logs
+*.log
+logs/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Android build artifacts
+artifacts/morizo/android/.gradle/
+artifacts/morizo/android/app/build/
+artifacts/morizo/android/build/
+artifacts/morizo/android/local.properties
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Replit
+.utmp/

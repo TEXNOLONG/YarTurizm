@@ -1,0 +1,230 @@
+<!-- frontend/profile.html -->
+{% extends "base.html" %}
+
+{% block title %}Профиль - {{ user.nickname }}{% endblock %}
+
+{% block content %}
+<!-- Профиль -->
+<div class="max-w-4xl mx-auto">
+    <!-- Шапка профиля -->
+    <div class="neon-card p-8 mb-8 fade-in-up">
+        <div class="flex flex-col md:flex-row items-center gap-6">
+            <!-- Аватар -->
+            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center text-4xl">
+                {{ user.nickname[0]|upper }}
+            </div>
+
+            <div class="flex-1 text-center md:text-left">
+                <h1 class="text-3xl font-game bg-gradient-to-r from-neon-purple to-neon-pink bg-clip-text text-transparent">
+                    {{ user.nickname }}
+                </h1>
+                <p class="text-gray-400 mt-1">{{ user.email }}</p>
+                <div class="flex flex-wrap gap-3 justify-center md:justify-start mt-3">
+                    <span class="px-3 py-1 bg-neon-purple/20 border border-neon-purple/50 rounded-full text-sm">
+                        ⭐ LVL {{ user.level }}
+                    </span>
+                    <span class="px-3 py-1 bg-neon-pink/20 border border-neon-pink/50 rounded-full text-sm">
+                        🏙️ {{ user.faction }}
+                    </span>
+                    <span class="px-3 py-1 bg-neon-cyan/20 border border-neon-cyan/50 rounded-full text-sm">
+                        👶 {{ user.age_group }} лет
+                    </span>
+                </div>
+            </div>
+
+            <!-- XP Bar -->
+            <div class="w-full md:w-48">
+                <div class="text-sm text-gray-400 mb-2">
+                    Опыт: {{ user.xp }} XP
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ (user.xp % 1000) / 10 }}%"></div>
+                </div>
+                <div class="text-xs text-gray-500 mt-1">
+                    До следующего уровня: {{ 1000 - (user.xp % 1000) }} XP
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Вкладки -->
+    <div class="flex border-b border-neon-purple/30 mb-6">
+        <button class="rating-tab px-6 py-3 border-b-2 border-neon-purple text-neon-purple transition-colors"
+                data-tab="quests" onclick="switchTab('quests')">
+            📝 Мои квесты
+        </button>
+        <button class="rating-tab px-6 py-3 border-b-2 border-transparent text-gray-400 hover:text-neon-purple transition-colors"
+                data-tab="sessions" onclick="switchTab('sessions')">
+            🎮 Пройденные
+        </button>
+        <button class="rating-tab px-6 py-3 border-b-2 border-transparent text-gray-400 hover:text-neon-purple transition-colors"
+                data-tab="teams" onclick="switchTab('teams')">
+            👥 Команды
+        </button>
+    </div>
+
+    <!-- Мои квесты -->
+    <div id="tab-quests" class="space-y-4">
+        {% if quests %}
+            {% for quest in quests %}
+            <div class="neon-card p-4 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    {% if quest.cover_image %}
+                    <img src="{{ quest.cover_image }}" alt="{{ quest.title }}"
+                         class="w-16 h-16 rounded-lg object-cover">
+                    {% else %}
+                    <div class="w-16 h-16 rounded-lg bg-gradient-to-br from-neon-purple/30 to-neon-pink/30 flex items-center justify-center text-2xl">
+                        🗺️
+                    </div>
+                    {% endif %}
+
+                    <div>
+                        <h3 class="font-semibold">{{ quest.title }}</h3>
+                        <p class="text-sm text-gray-400">{{ quest.district }}</p>
+                        <span class="text-xs px-2 py-1 rounded-full
+                            {% if quest.status == 'published' %}bg-green-500/20 text-green-400
+                            {% elif quest.status == 'draft' %}bg-gray-500/20 text-gray-400
+                            {% elif quest.status == 'moderation' %}bg-yellow-500/20 text-yellow-400
+                            {% elif quest.status == 'rejected' %}bg-red-500/20 text-red-400
+                            {% else %}bg-blue-500/20 text-blue-400{% endif %}">
+                            {% if quest.status == 'published' %}✅ Опубликован
+                            {% elif quest.status == 'draft' %}📝 Черновик
+                            {% elif quest.status == 'moderation' %}⏳ На модерации
+                            {% elif quest.status == 'rejected' %}❌ Отклонён
+                            {% else %}{{ quest.status }}{% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <a href="/quests/{{ quest.id }}" class="px-3 py-1 bg-neon-purple/20 border border-neon-purple rounded-lg text-sm hover:bg-neon-purple/30 transition-all">
+                        👁️
+                    </a>
+                    {% if quest.status == 'draft' %}
+                    <a href="/quests/{{ quest.id }}/checkpoints/add" class="px-3 py-1 bg-neon-cyan/20 border border-neon-cyan rounded-lg text-sm hover:bg-neon-cyan/30 transition-all">
+                        ✏️
+                    </a>
+                    <form method="POST" action="/quests/{{ quest.id }}/submit" class="inline">
+                        <button type="submit" class="px-3 py-1 bg-neon-green/20 border border-neon-green rounded-lg text-sm hover:bg-neon-green/30 transition-all">
+                            📤
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% if quest.status == 'rejected' %}
+                    <div class="text-xs text-red-400 max-w-xs truncate" title="{{ quest.rejection_reason }}">
+                        Причина: {{ quest.rejection_reason }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-12 text-gray-400">
+                <div class="text-4xl mb-4">📝</div>
+                <p>У тебя пока нет созданных квестов</p>
+                <a href="/quests/create" class="neon-button inline-block mt-4">✨ Создать первый квест</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Пройденные квесты -->
+    <div id="tab-sessions" class="hidden space-y-4">
+        {% if sessions %}
+            {% for session in sessions %}
+            <div class="neon-card p-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="font-semibold">{{ session.quest.title }}</h3>
+                        <p class="text-sm text-gray-400">
+                            {{ session.started_at.strftime('%d.%m.%Y %H:%M') }}
+                            {% if session.finished_at %}
+                                → {{ session.finished_at.strftime('%H:%M') }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-neon-purple font-bold">{{ session.score }} очков</div>
+                        <span class="text-xs px-2 py-1 rounded-full
+                            {% if session.status == 'completed' %}bg-green-500/20 text-green-400
+                            {% else %}bg-yellow-500/20 text-yellow-400{% endif %}">
+                            {% if session.status == 'completed' %}✅ Завершён
+                            {% else %}🔄 В процессе{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-12 text-gray-400">
+                <div class="text-4xl mb-4">🎮</div>
+                <p>Ты ещё не проходил квесты</p>
+                <a href="/" class="neon-button inline-block mt-4">🔍 Найти квесты</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Команды -->
+    <div id="tab-teams" class="hidden space-y-4">
+        {% if teams %}
+            {% for team in teams %}
+            <a href="/teams/{{ team.id }}" class="neon-card p-4 block hover:bg-neon-purple/10 transition-all">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-semibold">{{ team.name }}</h3>
+                        <p class="text-sm text-gray-400">
+                            {% if team.captain_id == user.id %}👑 Капитан{% else %}👤 Участник{% endif %}
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-neon-purple font-bold">{{ team.total_points }} очков</div>
+                        <p class="text-xs text-gray-500">Код: {{ team.join_code }}</p>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-12 text-gray-400">
+                <div class="text-4xl mb-4">👥</div>
+                <p>Ты не состоишь ни в одной команде</p>
+                <div class="flex gap-4 justify-center mt-4">
+                    <a href="/teams/create" class="neon-button">✨ Создать команду</a>
+                    <button onclick="showJoinForm()" class="px-6 py-3 border border-neon-purple rounded-lg hover:bg-neon-purple/20 transition-all">
+                        🔗 Вступить по коду
+                    </button>
+                </div>
+
+                <!-- Форма вступления -->
+                <div id="join-form" class="hidden mt-4 max-w-sm mx-auto">
+                    <form method="POST" action="/teams/join" class="flex gap-2">
+                        <input type="text" name="join_code" class="form-input flex-1"
+                               placeholder="Код приглашения" required>
+                        <button type="submit" class="neon-button">Вступить</button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function switchTab(tabName) {
+        // Обновляем табы
+        document.querySelectorAll('.rating-tab').forEach(tab => {
+            tab.classList.remove('border-neon-purple', 'text-neon-purple');
+            tab.classList.add('border-transparent', 'text-gray-400');
+        });
+        event.target.classList.add('border-neon-purple', 'text-neon-purple');
+        event.target.classList.remove('border-transparent', 'text-gray-400');
+
+        // Показываем нужный контент
+        document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+        document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    }
+
+    function showJoinForm() {
+        document.getElementById('join-form').classList.remove('hidden');
+    }
+</script>
+{% endblock %}

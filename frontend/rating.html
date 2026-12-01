@@ -1,0 +1,167 @@
+<!-- frontend/rating.html -->
+{% extends "base.html" %}
+
+{% block title %}Рейтинг - РайON{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="text-center mb-8 fade-in-up">
+        <h1 class="text-4xl font-game bg-gradient-to-r from-neon-purple via-neon-pink to-neon-cyan bg-clip-text text-transparent">
+            🏆 Рейтинг
+        </h1>
+        <p class="text-gray-400 mt-2">Лучшие исследователи районов</p>
+    </div>
+
+    <!-- Вкладки -->
+    <div class="flex border-b border-neon-purple/30 mb-8">
+        <button class="rating-tab px-6 py-3 border-b-2 border-neon-purple text-neon-purple transition-colors"
+                data-tab="players" onclick="switchRatingTab('players')">
+            👤 Игроки
+        </button>
+        <button class="rating-tab px-6 py-3 border-b-2 border-transparent text-gray-400 hover:text-neon-purple transition-colors"
+                data-tab="teams" onclick="switchRatingTab('teams')">
+            👥 Команды
+        </button>
+        <button class="rating-tab px-6 py-3 border-b-2 border-transparent text-gray-400 hover:text-neon-purple transition-colors"
+                data-tab="factions" onclick="switchRatingTab('factions')">
+            🏙️ Районы
+        </button>
+    </div>
+
+    <!-- Рейтинг игроков -->
+    <div id="rating-players" class="fade-in-up">
+        {% if players %}
+        <table class="rating-table">
+            <thead>
+                <tr class="text-left text-sm text-gray-400">
+                    <th class="p-4 w-20">Место</th>
+                    <th class="p-4">Игрок</th>
+                    <th class="p-4">Район</th>
+                    <th class="p-4 text-right">Очки</th>
+                    <th class="p-4 text-right">Уровень</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in players %}
+                <tr class="rating-row">
+                    <td class="p-4">
+                        <span class="rating-position
+                            {% if loop.index == 1 %}gold
+                            {% elif loop.index == 2 %}silver
+                            {% elif loop.index == 3 %}bronze{% endif %}">
+                            {% if loop.index == 1 %}🥇
+                            {% elif loop.index == 2 %}🥈
+                            {% elif loop.index == 3 %}🥉
+                            {% else %}#{{ loop.index }}{% endif %}
+                        </span>
+                    </td>
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-neon-purple/30 to-neon-pink/30 flex items-center justify-center">
+                                {{ player.nickname[0]|upper }}
+                            </div>
+                            <span class="font-semibold">{{ player.nickname }}</span>
+                        </div>
+                    </td>
+                    <td class="p-4 text-neon-cyan">{{ player.faction }}</td>
+                    <td class="p-4 text-right font-bold text-neon-purple">{{ player.xp }}</td>
+                    <td class="p-4 text-right">
+                        <span class="px-2 py-1 bg-neon-purple/20 rounded-full text-sm">
+                            LVL {{ player.level }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-12 text-gray-400">
+            <p>Пока нет данных</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Рейтинг команд -->
+    <div id="rating-teams" class="hidden fade-in-up">
+        {% if teams %}
+        <table class="rating-table">
+            <thead>
+                <tr class="text-left text-sm text-gray-400">
+                    <th class="p-4 w-20">Место</th>
+                    <th class="p-4">Команда</th>
+                    <th class="p-4">Район</th>
+                    <th class="p-4 text-right">Очки</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in teams %}
+                <tr class="rating-row">
+                    <td class="p-4">
+                        <span class="rating-position
+                            {% if loop.index == 1 %}gold
+                            {% elif loop.index == 2 %}silver
+                            {% elif loop.index == 3 %}bronze{% endif %}">
+                            {% if loop.index == 1 %}🥇
+                            {% elif loop.index == 2 %}🥈
+                            {% elif loop.index == 3 %}🥉
+                            {% else %}#{{ loop.index }}{% endif %}
+                        </span>
+                    </td>
+                    <td class="p-4">
+                        <a href="/teams/{{ team.id }}" class="font-semibold hover:text-neon-purple transition-colors">
+                            {{ team.name }}
+                        </a>
+                    </td>
+                    <td class="p-4 text-neon-cyan">{{ team.faction }}</td>
+                    <td class="p-4 text-right font-bold text-neon-purple">{{ team.total_points }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-12 text-gray-400">
+            <p>Пока нет команд</p>
+            <a href="/teams/create" class="neon-button inline-block mt-4">✨ Создать команду</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Рейтинг районов (фракций) -->
+    <div id="rating-factions" class="hidden fade-in-up">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {% set factions = ['ЦАО', 'САО', 'СВАО', 'ВАО', 'ЮВАО', 'ЮАО', 'ЮЗАО', 'ЗАО', 'СЗАО'] %}
+            {% for faction in factions %}
+            <div class="neon-card p-6 text-center">
+                <div class="text-4xl mb-3">
+                    {% if loop.index == 1 %}🥇
+                    {% elif loop.index == 2 %}🥈
+                    {% elif loop.index == 3 %}🥉
+                    {% else %}🏙️{% endif %}
+                </div>
+                <h3 class="text-xl font-bold text-neon-purple">{{ faction }}</h3>
+                <p class="text-3xl font-bold mt-2">0</p>
+                <p class="text-sm text-gray-400">очков</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function switchRatingTab(tabName) {
+        // Обновляем табы
+        document.querySelectorAll('.rating-tab').forEach(tab => {
+            tab.classList.remove('border-neon-purple', 'text-neon-purple');
+            tab.classList.add('border-transparent', 'text-gray-400');
+        });
+        event.target.classList.add('border-neon-purple', 'text-neon-purple');
+        event.target.classList.remove('border-transparent', 'text-gray-400');
+
+        // Показываем нужную таблицу
+        document.querySelectorAll('[id^="rating-"]').forEach(el => el.classList.add('hidden'));
+        document.getElementById(`rating-${tabName}`).classList.remove('hidden');
+    }
+</script>
+{% endblock %}

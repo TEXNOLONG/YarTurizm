@@ -1,0 +1,66 @@
+<!-- frontend/team_create.html -->
+{% extends "base.html" %}
+
+{% block title %}Создание команды - РайON{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-12">
+    <div class="neon-card p-8 fade-in-up">
+        <div class="text-center mb-8">
+            <div class="text-5xl mb-4">👥</div>
+            <h1 class="text-3xl font-game bg-gradient-to-r from-neon-purple to-neon-pink bg-clip-text text-transparent">
+                Создать команду
+            </h1>
+            <p class="text-gray-400 mt-2">Собери друзей и покоряйте районы вместе!</p>
+        </div>
+
+        <form method="POST" action="/teams/create" class="space-y-4">
+            <div>
+                <label class="form-label">Название команды</label>
+                <input type="text" name="name" required
+                       class="form-input text-lg"
+                       placeholder="Например: Ночные исследователи">
+            </div>
+
+            <div>
+                <label class="form-label">Описание (необязательно)</label>
+                <textarea name="description" class="form-input" rows="3"
+                          placeholder="Расскажи о своей команде..."></textarea>
+            </div>
+
+            <div>
+                <label class="form-label">Район (фракция)</label>
+                <select name="faction" required class="form-input select-input">
+                    <option value="">Выбери район</option>
+                    <option value="ЦАО">🏛️ ЦАО</option>
+                    <option value="САО">🌳 САО</option>
+                    <option value="СВАО">🏗️ СВАО</option>
+                    <option value="ВАО">🏭 ВАО</option>
+                    <option value="ЮВАО">🏘️ ЮВАО</option>
+                    <option value="ЮАО">🏢 ЮАО</option>
+                    <option value="ЮЗАО">🌲 ЮЗАО</option>
+                    <option value="ЗАО">🏠 ЗАО</option>
+                    <option value="СЗАО">🌿 СЗАО</option>
+                </select>
+            </div>
+
+            <button type="submit" class="neon-button w-full text-lg mt-6">
+                🚀 Создать команду
+            </button>
+        </form>
+
+        <div class="mt-6 pt-6 border-t border-gray-700">
+            <p class="text-center text-gray-400 mb-4">
+                Уже есть код приглашения?
+            </p>
+            <form method="POST" action="/teams/join" class="flex gap-2">
+                <input type="text" name="join_code" class="form-input flex-1"
+                       placeholder="Код приглашения" required>
+                <button type="submit" class="neon-button">
+                    Вступить
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

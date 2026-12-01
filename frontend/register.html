@@ -1,0 +1,81 @@
+<!-- frontend/register.html -->
+{% extends "base.html" %}
+
+{% block title %}Регистрация - РайON{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-12">
+    <div class="neon-card p-8 fade-in-up">
+        <div class="text-center mb-8">
+            <div class="text-5xl mb-4">🎮</div>
+            <h1 class="text-3xl font-game bg-gradient-to-r from-neon-purple to-neon-pink bg-clip-text text-transparent">
+                Регистрация
+            </h1>
+            <p class="text-gray-400 mt-2">Начни своё приключение!</p>
+        </div>
+
+        {% if error %}
+        <div class="bg-red-500/20 border border-red-500 text-red-400 px-4 py-3 rounded-lg mb-6">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/register" class="space-y-4">
+            <div>
+                <label class="form-label">Email</label>
+                <input type="email" name="email" required
+                       class="form-input" placeholder="player@rayon.ru">
+            </div>
+
+            <div>
+                <label class="form-label">Никнейм</label>
+                <input type="text" name="nickname" required
+                       class="form-input" placeholder="Твой игровой ник">
+            </div>
+
+            <div>
+                <label class="form-label">Пароль</label>
+                <input type="password" name="password" required
+                       class="form-input" placeholder="Минимум 6 символов"
+                       minlength="6">
+            </div>
+
+            <div>
+                <label class="form-label">Возрастная группа</label>
+                <select name="age_group" required class="form-input select-input">
+                    <option value="">Выбери возраст</option>
+                    <option value="14-15">14-15 лет</option>
+                    <option value="16-17">16-17 лет</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="form-label">Район (фракция)</label>
+                <select name="faction" required class="form-input select-input">
+                    <option value="">Выбери район</option>
+                    <option value="ЦАО">🏛️ ЦАО</option>
+                    <option value="САО">🌳 САО</option>
+                    <option value="СВАО">🏗️ СВАО</option>
+                    <option value="ВАО">🏭 ВАО</option>
+                    <option value="ЮВАО">🏘️ ЮВАО</option>
+                    <option value="ЮАО">🏢 ЮАО</option>
+                    <option value="ЮЗАО">🌲 ЮЗАО</option>
+                    <option value="ЗАО">🏠 ЗАО</option>
+                    <option value="СЗАО">🌿 СЗАО</option>
+                </select>
+            </div>
+
+            <button type="submit" class="neon-button w-full text-lg mt-6">
+                🌟 Создать персонажа
+            </button>
+        </form>
+
+        <div class="mt-6 text-center text-gray-400">
+            Уже есть аккаунт?
+            <a href="/login" class="text-neon-purple hover:text-neon-pink transition-colors">
+                Войти
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
